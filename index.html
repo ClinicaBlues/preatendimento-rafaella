@@ -196,7 +196,7 @@ button{border-radius:0;font-weight:500;font-size:13px;letter-spacing:.16em;text-
 (function(){
 'use strict';
 var CFG = window.PRE_CONFIG || {};
-var KEY = 'rafaella-pre-v1';
+var KEY = 'rafaella-pre-v2';
 var params = new URLSearchParams(location.search);
 var S = load() || { step: -1, a: {} };
 if (params.get('origem')) S.a._origem = params.get('origem');
@@ -226,6 +226,12 @@ var PELE = ['Estética facial: toxina, preenchimento, bioestimulador','Pele: rug
 var TRANSP = ['Entradas, coroa ou calvície','Transplante capilar','Falhas na sobrancelha','Falhas na barba'];
 function any(arr, list){ return (arr||[]).some(function(x){ return list.indexOf(x) > -1; }); }
 
+var NAO_ROSTO = 'Não, meu foco agora é só o cabelo';
+var FACE_INC = ['Olhar cansado ou olheiras','Rugas na testa ou entre as sobrancelhas','Pés de galinha','Bigode chinês (sulco do nariz à boca)','Flacidez, papada ou contorno do rosto','Lábios finos ou sem contorno','Manchas, poros ou textura da pele','Pele opaca, sem viço','Nada me incomoda no rosto'];
+var FACE_PROC = ['Toxina botulínica (botox)','Preenchimento (lábios, olheiras, mandíbula, queixo)','Bioestimulador de colágeno','Skinbooster ou hidratação injetável','Fios de sustentação','Laser ou peeling','Ainda não conheço, quero indicação da Dra.'];
+function emTrat(a){ return /^Sim/.test(a.emTrat||''); }
+function faceShow(a){ return emTrat(a) || !any(a.objetivo, TRANSP); }
+
 var IMPACTO = [
   ['i_auto','Autoestima e como me vejo no espelho'],
   ['i_social','Vida social e fotos'],
@@ -253,12 +259,22 @@ function STEPS(){ var a = S.a; var cap = any(a.objetivo, CAP), pele = any(a.obje
    {show:function(){ return cap; }, id:'gatilho', t:'Algo aconteceu nos meses antes de começar?', hint:'Pode marcar mais de um.', type:'multi', o:['Gravidez ou pós-parto','Cirurgia, internação ou doença (ex.: covid, dengue)','Estresse forte','Dieta restritiva ou perda de peso rápida','Mudança de anticoncepcional ou hormônio','Nenhum desses']},
    {show:function(){ return cap; }, id:'familia', t:'Tem calvície ou queda de cabelo na família?', type:'one', o:['Sim, do lado da mãe','Sim, do lado do pai','Dos dois lados','Não','Não sei']},
    {show:function(){ return cap; }, id:'tratCap', t:'O que você já usou para o cabelo?', hint:'Pode marcar mais de um.', type:'multi', o:['Minoxidil (loção ou comprimido)','Finasterida ou dutasterida','Vitaminas e suplementos','Microinfusão (MMP) ou injetáveis','Laser ou LED','Xampus e tônicos','Nunca tratei']},
+   {show:function(){ return cap; }, id:'emTrat', t:'Você já faz algum tratamento para o cabelo hoje?', type:'one', req:1, o:['Sim, com a Dra. Rafaella','Sim, com outro profissional','Não']},
    {show:function(){ return a.sexo==='Feminino' && cap; }, id:'ciclo', t:'Sobre o seu ciclo hoje', type:'one', o:['Menstruo regularmente','Ciclos irregulares','Uso anticoncepcional','Menopausa','Grávida ou amamentando']},
    {show:function(){ return tr; }, id:'raspagem', t:'Se o transplante for indicado, você prefere', type:'one', o:['Sem raspar o cabelo','Posso raspar',NAO_SEI]},
    {show:function(){ return tr; }, id:'jaTransp', t:'Já fez transplante capilar antes?', type:'one', o:['Não','Sim, uma vez','Sim, mais de uma vez']},
    {show:function(){ return pele; }, id:'tratPele', t:'O que você já fez na pele?', hint:'Pode marcar mais de um.', type:'multi', o:['Ácidos ou retinoide','Toxina botulínica','Preenchimento','Bioestimulador de colágeno','Laser ou peeling','Remédio para acne (ex.: isotretinoína)','Nunca tratei']},
    {show:function(){ return pele; }, id:'protetor', t:'Usa protetor solar no rosto?', type:'one', o:['Todos os dias','Às vezes','Não uso']},
-   {id:'expect', t:'O que você espera desta consulta?', hint:'Pode marcar mais de um.', type:'multi', req:1, o:['Descobrir a causa','Parar a queda','Recuperar volume e densidade','Saber se sou candidata(o) a transplante','Tratar a pele com resultado natural','Procedimentos estéticos','Ter um plano com acompanhamento','Uma segunda opinião']}
+   {id:'expect', t:'O que você espera desta consulta?', hint:'Pode marcar mais de um.', type:'multi', req:1, o:['Descobrir a causa','Parar a queda','Recuperar volume e densidade','Saber se sou candidata(o) a transplante','Tratar a pele com resultado natural','Procedimentos estéticos','Rejuvenescer e harmonizar o rosto','Ter um plano com acompanhamento','Uma segunda opinião']}
+ ]},
+ { k:'Seu rosto', show:function(){ return faceShow(a); }, t:'Seu cabelo <em>e</em> seu rosto', lead:'Além do cabelo, a Dra. Rafaella atua com Dermatologia na parte de estética facial: procedimentos de rejuvenescimento e autoestima que valorizam o rosto junto com cabelo, barba e sobrancelha alinhados e bonitos. Cada caso é individual.', intro:'Responda pensando em como você se vê no espelho e nas fotos. Isso ajuda a Dra. Rafaella a enxergar o conjunto, e não só um ponto.', q:[
+   {id:'rostoInc', t:'Quando você se olha no espelho ou em fotos, o que chama a sua atenção no rosto?', hint:'Pode marcar mais de um.', type:'multi', req:1, o:FACE_INC},
+   {id:'rostoConj', t:'Você gostaria que o cuidado com o cabelo, barba ou sobrancelha viesse junto com um rosto mais descansado e harmônico?', type:'one', req:1, o:['Sim, quero um resultado completo','Talvez, quero entender as opções',NAO_ROSTO]},
+   {show:function(){ return a.rostoConj && a.rostoConj!==NAO_ROSTO; }, id:'rostoProc', t:'Quais destes você gostaria de conhecer na consulta?', hint:'Pode marcar mais de um. A Dra. indica o que faz sentido para o seu caso.', type:'multi', req:1, o:FACE_PROC},
+   {show:function(){ return a.rostoConj && a.rostoConj!==NAO_ROSTO; }, id:'rostoJa', t:'Já fez algum procedimento no rosto?', type:'one', o:['Nunca fiz','Já fiz e gostei','Já fiz e não gostei do resultado']},
+   {show:function(){ return a.rostoConj && a.rostoConj!==NAO_ROSTO; }, id:'rostoEstilo', t:'Que tipo de resultado você prefere?', type:'one', o:['Bem natural, ninguém percebe','Natural, mas que as pessoas notem que estou melhor','Uma mudança mais visível']},
+   {show:function(){ return a.rostoConj && a.rostoConj!==NAO_ROSTO; }, id:'rostoQuando', t:'Se a Dra. indicar algum procedimento facial, quando você gostaria de fazer?', type:'one', req:1, o:['No mesmo dia da consulta, se possível','Nas próximas semanas','Antes de uma data especial','Só quero conhecer por enquanto']},
+   {show:function(){ return a.rostoQuando==='Antes de uma data especial'; }, id:'rostoData', t:'Qual a ocasião e a data?', type:'text', ph:'Ex.: casamento em março, formatura, viagem…'}
  ]},
  { k:'Seu momento', t:'Como você está <em>hoje</em>', intro:'Respostas rápidas. Elas mostram à Dra. Rafaella o peso real disso no seu dia a dia e servem de ponto de partida para medir a sua evolução.', q:[
    {id:'atrapalha', t:'De 0 a 10, quanto isso incomoda você hoje?', type:'scale', req:1, l:['nada','muito']},
@@ -268,9 +284,10 @@ function STEPS(){ var a = S.a; var cap = any(a.objetivo, CAP), pele = any(a.obje
    {id:'seisMeses', t:'Daqui a 6 meses, como você quer estar?', hint:'Imagine que deu certo. O que mudou?', type:'area', req:1, ph:'Ex.: Prender o cabelo sem ver falhas, sair nas fotos sem me preocupar…'},
    {id:'prontidao', t:'De 0 a 10, o quanto você se sente pronta(o) para começar um tratamento agora?', type:'scale', req:1, l:['ainda não','quero começar já']},
    {id:'conducao', t:'Depois da consulta, como você prefere ser conduzida(o)?', type:'big', req:1, o:[
-     ['Uma avaliação e orientação','Quero entender o meu caso e sair com as orientações principais.'],
+     ['Uma consulta com orientação','Quero entender o meu caso e sair com as orientações principais.'],
      ['Um tratamento com acompanhamento','Quero tratar com retornos programados, fotos comparativas e ajustes no plano.'],
-     ['Avaliação para transplante','Quero saber se sou candidata(o) e como seria o procedimento.'],
+     ['Consulta para transplante','Quero saber se sou candidata(o) e como seria o procedimento.'],
+     ['Cabelo e rosto juntos','Quero um plano completo: cabelo, barba ou sobrancelha alinhados e o rosto valorizado.'],
      [NAO_SEI,'Prefiro ouvir a Dra. Rafaella e decidir na consulta.'] ]},
    {id:'decide', t:'Quem decide sobre o seu tratamento junto com você?', type:'one', req:1, o:['Só eu','Eu e meu cônjuge','Eu e minha família','Outra pessoa']}
  ]},
@@ -281,9 +298,10 @@ function STEPS(){ var a = S.a; var cap = any(a.objetivo, CAP), pele = any(a.obje
    {show:function(){ return a.sexo==='Feminino' && !(idade(a.nasc) > 55); }, id:'gest', t:'Está grávida, amamentando ou planejando engravidar?', type:'one', o:['Não','Grávida','Amamentando','Planejando engravidar']},
    {id:'exames', t:'Tem exames de sangue dos últimos 6 meses?', type:'one', o:['Sim, vou levar ou enviar','Não tenho']},
    {id:'obs', t:'Algo mais que a Dra. Rafaella precisa saber?', type:'area', ph:'Opcional'},
+   {id:'ciente', type:'check', req:1, txt:'Declaro estar ciente do valor de 50% e das regras de agendamento.'},
    {id:'lgpd', type:'consent', req:1}
  ]}
-]; }
+].filter(function(st){ return !st.show || st.show(); }); }
 
 /* =====================================================================
    RENDER
@@ -352,7 +370,7 @@ function qHtml(q){
     return h + '</div>';
   }
   h = '<div class="q" data-q="'+q.id+'">';
-  if (q.type !== 'consent') h += lbl(q);
+  if (q.type !== 'consent' && q.type !== 'check') h += lbl(q);
   var ph = q.ph ? ' placeholder="'+esc(q.ph)+'"' : '', ac = q.ac ? ' autocomplete="'+q.ac+'"' : '';
   if (/^(text|tel|email|date|number)$/.test(q.type)) h += '<input type="'+q.type+'" data-in="'+q.id+'" value="'+esc(v||'')+'"'+ph+ac+(q.type==='number'?' inputmode="decimal"':'')+(q.type==='tel'?' inputmode="tel"':'')+'>';
   else if (q.type==='dob') h += '<input type="text" data-dob="'+q.id+'" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="dd/mm/aaaa" value="'+esc(S.a[q.id+'Txt'] || (v ? v.split('-').reverse().join('/') : ''))+'">';
@@ -361,11 +379,12 @@ function qHtml(q){
   else if (q.type==='multi') h += '<div class="chips">'+q.o.map(function(o){ return '<span class="chip'+(has(v,o)?' on':'')+'" data-multi="'+q.id+'" data-v="'+esc(o)+'">'+esc(o)+'</span>'; }).join('')+'</div>';
   else if (q.type==='big') h += '<div class="big">'+q.o.map(function(o){ return '<div class="opt'+(v===o[0]?' on':'')+'" data-one="'+q.id+'" data-v="'+esc(o[0])+'"><b>'+esc(o[0])+'</b><span>'+esc(o[1])+'</span></div>'; }).join('')+'</div>';
   else if (q.type==='scale') { h += '<div class="scale">'; for (var i=0;i<=10;i++) h += '<span class="chip'+(v===i?' on':'')+'" data-scale="'+q.id+'" data-v="'+i+'">'+i+'</span>'; h += '</div><div class="scale-l"><span>'+esc(q.l[0])+'</span><span>'+esc(q.l[1])+'</span></div>'; }
+  else if (q.type==='check') h += '<label class="consent"><input type="checkbox" data-ck="'+q.id+'"'+(v?' checked':'')+'><span>'+esc(q.txt)+' <span class="req">*</span></span></label>';
   else if (q.type==='consent') h += '<label class="consent"><input type="checkbox" data-ck="'+q.id+'"'+(v?' checked':'')+'><span>Autorizo a '+esc(CFG.doctorName)+' e a equipe dela a usar estas informações para o meu atendimento e a entrar em contato comigo.'+(CFG.endpointUrl?'':' Ao enviar, o resumo das respostas abre no meu WhatsApp para eu mandar à equipe.')+' Os dados ficam protegidos conforme a LGPD e posso pedir a exclusão a qualquer momento.'+(CFG.privacyUrl?' <a href="'+esc(CFG.privacyUrl)+'" target="_blank" rel="noopener">Política de privacidade</a>.':'')+' <span class="req">*</span></span></label>';
   return h + '</div>';
 }
 
-var REFLOW = { objetivo:1, sexo:1, decide:1 };
+var REFLOW = { objetivo:1, sexo:1, decide:1, emTrat:1, rostoConj:1, rostoQuando:1 };
 function changed(id){ save(); if (REFLOW[id]) { var y = window.scrollY; var focusId = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.in : null; render(); window.scrollTo(0,y); if (focusId) { var f = app.querySelector('[data-in="'+focusId+'"]'); if (f) { f.focus(); } } } }
 
 function bind(){
@@ -437,7 +456,18 @@ function alerts(a, sc){
   if (has(a.doencas,'Tireoide') || has(a.doencas,'Anemia ou ferro baixo') || has(a.doencas,'Ovário policístico (SOP)')) L.push(['i','Condição que influencia a queda: '+(a.doencas||[]).filter(function(x){return /Tireoide|Anemia|SOP/.test(x);}).join('; '),'']);
   if (typeof a.prontidao==='number' && a.prontidao<=4) L.push(['i','Baixa prontidão para iniciar tratamento ('+a.prontidao+'/10)','Alinhar expectativa antes de propor um plano longo.']);
   if (a.decide && a.decide!=='Só eu') L.push(['i','Decisão compartilhada: '+a.decide,'']);
+  if (a.rostoJa==='Já fiz e não gostei do resultado') L.push(['w','Já fez procedimento facial e não gostou','Entender o que desagradou antes de propor.']);
   return L;
+}
+function face(a){
+  if (!faceShow(a) || !a.rostoConj) return null;
+  var nivel, cor, oferecer;
+  var incs = (a.rostoInc||[]).filter(function(x){ return x!=='Nada me incomoda no rosto'; });
+  if (a.rostoConj===NAO_ROSTO) { nivel='Fria'; cor='#B8A797'; oferecer='Não oferecer de início. Foco no cabelo; se surgir abertura, apenas mencionar.'; }
+  else if (a.rostoConj==='Sim, quero um resultado completo' || /mesmo dia|próximas semanas|data especial/.test(a.rostoQuando||'')) { nivel='Quente'; cor='#6E1B24'; oferecer='Oferecer na consulta um plano facial junto com o capilar'+(a.rostoQuando==='No mesmo dia da consulta, se possível'?' (quer fazer no mesmo dia)':'')+'.'; }
+  else { nivel='Morna'; cor='#C4642F'; oferecer='Apresentar as opções com calma, mostrar casos e deixar a proposta para o retorno.'; }
+  var motivo = emTrat(a) ? 'Já trata o cabelo ('+a.emTrat.replace(/^Sim, /,'')+')' : 'Queixa não é de transplante';
+  return { nivel:nivel, cor:cor, oferecer:oferecer, motivo:motivo, incs:incs };
 }
 function list(v){ return Array.isArray(v) ? v.join(', ') : (v==null?'':String(v)); }
 function buildSummary(){
@@ -455,23 +485,34 @@ function buildSummary(){
      kp(sc.impacto==null?'—':sc.impacto,'Impacto',sc.impactoFaixa+' · 0 a 100', sc.impacto>60?'#6E1B24':sc.impacto>40?'#C4642F':C.ink)+
      kp((typeof a.prontidao==='number'?a.prontidao:'—')+'/10','Prontidão',esc(a.conducao||''))+'</tr></table>';
   if (al.length){ h+='<div style="margin-top:14px">'; al.forEach(function(x){ var bg=x[0]==='r'?'#FBEFEC':x[0]==='w'?'#FBF3E6':'#F5F0EA', bar=x[0]==='r'?'#6E1B24':x[0]==='w'?'#C4642F':'#B8A797'; h+='<div style="background:'+bg+';border-left:4px solid '+bar+';padding:9px 12px;margin-bottom:6px;font-size:13.5px"><b>'+esc(x[1])+'</b>'+(x[2]?'<br><span style="color:'+C.g+'">'+esc(x[2])+'</span>':'')+'</div>'; }); h+='</div>'; }
+  var F=face(a);
+  if (F) h+='<div style="border:2px solid '+F.cor+';padding:12px 14px;margin-top:14px;font-size:14px;line-height:1.55"><div style="font-size:11px;letter-spacing:2px;color:'+F.cor+';font-weight:bold">ESTÉTICA FACIAL · OPORTUNIDADE '+F.nivel.toUpperCase()+'</div>'+
+     '<div style="margin-top:6px"><b>O que fazer:</b> '+esc(F.oferecer)+'</div>'+
+     '<div><b>Por que esta paciente:</b> '+esc(F.motivo)+'</div>'+
+     (F.incs.length?'<div><b>Incomoda no rosto:</b> '+esc(F.incs.join(', '))+'</div>':'')+
+     (a.rostoProc?'<div><b>Quer conhecer:</b> '+esc(list(a.rostoProc))+'</div>':'')+
+     (a.rostoEstilo?'<div><b>Resultado que prefere:</b> '+esc(a.rostoEstilo)+'</div>':'')+
+     (a.rostoQuando?'<div><b>Quando:</b> '+esc(a.rostoQuando)+(a.rostoData?' · '+esc(a.rostoData):'')+'</div>':'')+
+     (a.rostoJa?'<div><b>Experiência anterior:</b> '+esc(a.rostoJa)+'</div>':'')+'</div>';
   h+='<div style="background:'+C.s+';border-left:4px solid '+C.b+';padding:12px 14px;margin-top:14px;font-size:14px;line-height:1.55"><b>Busca:</b> '+esc(list(a.objetivo))+' · '+esc(a.tempo||'')+'<br><b>Relato:</b> '+esc(a.queixa||'').replace(/\n/g,'<br>')+'<br><b>Daqui a 6 meses quer:</b> '+esc(a.seisMeses||'').replace(/\n/g,'<br>')+'</div>';
   h+=sec('Identificação', row('Nome',a.nome)+row('Nascimento', a.nasc ? a.nasc.split('-').reverse().join('/')+(id!==''?' ('+id+' anos)':'') : '')+row('Sexo',a.sexo)+row('WhatsApp',a.whats)+row('E-mail',a.email)+row('Cidade',a.cidade)+row('Como chegou',a.origem)+row('Link de origem',a._origem));
-  h+=sec('Cabelo', row('Como percebe',a.padrao)+row('Possível gatilho',a.gatilho)+row('Histórico familiar',a.familia)+row('Já usou',a.tratCap)+row('Ciclo',a.ciclo)+row('Transplante: raspagem',a.raspagem)+row('Transplante anterior',a.jaTransp));
+  h+=sec('Cabelo', row('Como percebe',a.padrao)+row('Possível gatilho',a.gatilho)+row('Histórico familiar',a.familia)+row('Tratamento capilar atual',a.emTrat)+row('Já usou',a.tratCap)+row('Ciclo',a.ciclo)+row('Transplante: raspagem',a.raspagem)+row('Transplante anterior',a.jaTransp));
   h+=sec('Pele', row('Já fez',a.tratPele)+row('Protetor solar',a.protetor));
+  h+=sec('Rosto', row('Incomoda',a.rostoInc)+row('Cabelo e rosto juntos',a.rostoConj)+row('Quer conhecer',a.rostoProc)+row('Já fez no rosto',a.rostoJa)+row('Resultado preferido',a.rostoEstilo)+row('Quando',a.rostoQuando)+row('Ocasião',a.rostoData));
   h+=sec('Expectativa', row('Espera da consulta',a.expect)+row('Condução preferida',a.conducao)+row('Prontidão (0–10)',a.prontidao)+row('Decide com',a.decide));
   var imp=IMPACTO.map(function(x){ return typeof a[x[0]]==='number' ? row(x[1], IMP_O[a[x[0]]]) : ''; }).join('');
   h+=sec('Momento atual', row('Incômodo (0–10)',a.atrapalha)+imp);
-  h+=sec('Saúde', row('Doenças',a.doencas)+row('Remédios em uso',a.remedios)+row('Alergias',a.alergias)+row('Gestação / amamentação',a.gest)+row('Exames recentes',a.exames)+row('Observações',a.obs));
+  h+=sec('Saúde', row('Doenças',a.doencas)+row('Remédios em uso',a.remedios)+row('Alergias',a.alergias)+row('Gestação / amamentação',a.gest)+row('Exames recentes',a.exames)+row('Observações',a.obs)+row('Ciente dos 50% e das regras de agendamento', a.ciente?'Sim':''));
   h+='<p style="color:'+C.m+';font-size:11px;margin-top:22px;line-height:1.5">Impacto: 6 itens (0–4) de qualidade de vida ligados à autoimagem, convertidos para 0–100 (0–20 leve · 21–40 moderado · 41–60 importante · 61–100 grave). Formulário de triagem, sem valor diagnóstico. Consentimento LGPD registrado em '+new Date().toLocaleString('pt-BR')+'.</p></div>';
 
   var L=function(k,v){ v=list(v); return v ? k+': '+v+'\n' : ''; };
   var txt = '*PRÉ-CONSULTA · '+(CFG.doctorName||'')+'*\n'+(a.nome||'')+(id!==''?' · '+id+' anos':'')+(a.sexo?' · '+a.sexo:'')+'\n'+L('WhatsApp',a.whats)+L('Cidade',a.cidade)+
     (al.length?'\n⚠ *Pontos de atenção*\n'+al.map(function(x){ return '- '+x[1]; }).join('\n')+'\n':'')+
+    (F?'\n✦ *Estética facial: oportunidade '+F.nivel.toLowerCase()+'*\n'+F.oferecer+'\n'+L('Incomoda no rosto',F.incs)+L('Quer conhecer',a.rostoProc)+L('Quando',a.rostoQuando)+L('Ocasião',a.rostoData):'')+
     '\n'+L('Busca',a.objetivo)+L('Há quanto tempo',a.tempo)+L('Relato',a.queixa)+L('Cabelo',a.padrao)+L('Gatilho',a.gatilho)+L('Família',a.familia)+L('Já usou (cabelo)',a.tratCap)+L('Ciclo',a.ciclo)+L('Transplante',a.raspagem)+L('Pele já fez',a.tratPele)+L('Protetor',a.protetor)+L('Espera',a.expect)+
     '\nIncômodo: '+a.atrapalha+'/10 · Impacto: '+sc.impacto+'/100 ('+sc.impactoFaixa+') · Prontidão: '+a.prontidao+'/10\n'+L('Condução',a.conducao)+L('Em 6 meses',a.seisMeses)+
-    '\n'+L('Doenças',a.doencas)+L('Remédios',a.remedios)+L('Alergias',a.alergias)+L('Gestação',a.gest)+L('Exames',a.exames)+L('Obs.',a.obs);
-  var subj = 'Pré-consulta · ' + (a.nome||'paciente') + (id!==''?' · '+id+' anos':'') + ' · ' + (list(a.objetivo).split(',')[0]||'');
+    '\n'+L('Doenças',a.doencas)+L('Remédios',a.remedios)+L('Alergias',a.alergias)+L('Gestação',a.gest)+L('Exames',a.exames)+L('Obs.',a.obs)+(a.ciente?'Ciente dos 50% e das regras de agendamento: Sim\n':'');
+  var subj = 'Pré-consulta · ' + (a.nome||'paciente') + (id!==''?' · '+id+' anos':'') + ' · ' + (list(a.objetivo).split(',')[0]||'') + (F && F.nivel!=='Fria' ? ' · Estética facial: '+F.nivel.toLowerCase() : '');
   return { html:h, text:txt, subject:subj };
 }
 

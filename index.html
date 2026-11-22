@@ -152,6 +152,10 @@ input[type=text],input[type=tel],input[type=email],input[type=date],input[type=n
 input::placeholder,textarea::placeholder{color:#8A7A6E}
 input:focus,textarea:focus{border-color:#C4642F;box-shadow:0 0 0 3px rgba(196,100,47,.2)}
 .intro{background:rgba(196,100,47,.10);border-left:2px solid #C4642F;border-radius:0;color:#D9CBB8}
+.regras{border:1px solid rgba(196,100,47,.45);padding:14px 16px 6px;margin:4px 0 14px;color:#D9CBB8;font-size:13.5px;line-height:1.55}
+.regras .tt{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#C4642F;margin-bottom:8px}
+.regras p{margin:0 0 10px}
+.regras b{color:#F3E9DA;font-weight:500}
 .consent{color:#D9CBB8}
 .consent input{accent-color:#C4642F}
 .err{color:#E07A6A}
@@ -226,6 +230,11 @@ var PELE = ['Estética facial: toxina, preenchimento, bioestimulador','Pele: rug
 var TRANSP = ['Entradas, coroa ou calvície','Transplante capilar','Falhas na sobrancelha','Falhas na barba'];
 function any(arr, list){ return (arr||[]).some(function(x){ return list.indexOf(x) > -1; }); }
 
+var REGRAS = [
+  ['Reserva do horário','No agendamento é pago 50% do valor da consulta. Esse valor garante o seu horário e cobre as solicitações prévias que a Dra. Rafaella já prepara a partir do que você contou neste pré-atendimento (por exemplo, pedidos de exame). O restante é pago no dia da consulta.'],
+  ['Remarcação','Pode ser feita sem custo, desde que avisada com pelo menos 24 horas de antecedência.'],
+  ['Cancelamento','Se você preferir cancelar em vez de remarcar, devolvemos o valor pago com desconto de R$ 120,00, referentes à reserva do horário e às solicitações prévias já feitas.']
+];
 var NAO_ROSTO = 'Não, meu foco agora é só o cabelo';
 var FACE_INC = ['Olhar cansado ou olheiras','Rugas na testa ou entre as sobrancelhas','Pés de galinha','Bigode chinês (sulco do nariz à boca)','Flacidez, papada ou contorno do rosto','Lábios finos ou sem contorno','Manchas, poros ou textura da pele','Pele opaca, sem viço','Nada me incomoda no rosto'];
 var FACE_PROC = ['Toxina botulínica (botox)','Preenchimento (lábios, olheiras, mandíbula, queixo)','Bioestimulador de colágeno','Skinbooster ou hidratação injetável','Fios de sustentação','Laser ou peeling','Ainda não conheço, quero indicação da Dra.'];
@@ -298,7 +307,8 @@ function STEPS(){ var a = S.a; var cap = any(a.objetivo, CAP), pele = any(a.obje
    {show:function(){ return a.sexo==='Feminino' && !(idade(a.nasc) > 55); }, id:'gest', t:'Está grávida, amamentando ou planejando engravidar?', type:'one', o:['Não','Grávida','Amamentando','Planejando engravidar']},
    {id:'exames', t:'Tem exames de sangue dos últimos 6 meses?', type:'one', o:['Sim, vou levar ou enviar','Não tenho']},
    {id:'obs', t:'Algo mais que a Dra. Rafaella precisa saber?', type:'area', ph:'Opcional'},
-   {id:'ciente', type:'check', req:1, txt:'Declaro estar ciente do valor de 50% e das regras de agendamento.'},
+   {type:'regras'},
+   {id:'ciente', type:'check', req:1, txt:'Li e declaro estar ciente das regras de agendamento acima.'},
    {id:'lgpd', type:'consent', req:1}
  ]}
 ].filter(function(st){ return !st.show || st.show(); }); }
@@ -370,7 +380,7 @@ function qHtml(q){
     return h + '</div>';
   }
   h = '<div class="q" data-q="'+q.id+'">';
-  if (q.type !== 'consent' && q.type !== 'check') h += lbl(q);
+  if (q.type !== 'consent' && q.type !== 'check' && q.type !== 'regras') h += lbl(q);
   var ph = q.ph ? ' placeholder="'+esc(q.ph)+'"' : '', ac = q.ac ? ' autocomplete="'+q.ac+'"' : '';
   if (/^(text|tel|email|date|number)$/.test(q.type)) h += '<input type="'+q.type+'" data-in="'+q.id+'" value="'+esc(v||'')+'"'+ph+ac+(q.type==='number'?' inputmode="decimal"':'')+(q.type==='tel'?' inputmode="tel"':'')+'>';
   else if (q.type==='dob') h += '<input type="text" data-dob="'+q.id+'" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="dd/mm/aaaa" value="'+esc(S.a[q.id+'Txt'] || (v ? v.split('-').reverse().join('/') : ''))+'">';
@@ -379,6 +389,7 @@ function qHtml(q){
   else if (q.type==='multi') h += '<div class="chips">'+q.o.map(function(o){ return '<span class="chip'+(has(v,o)?' on':'')+'" data-multi="'+q.id+'" data-v="'+esc(o)+'">'+esc(o)+'</span>'; }).join('')+'</div>';
   else if (q.type==='big') h += '<div class="big">'+q.o.map(function(o){ return '<div class="opt'+(v===o[0]?' on':'')+'" data-one="'+q.id+'" data-v="'+esc(o[0])+'"><b>'+esc(o[0])+'</b><span>'+esc(o[1])+'</span></div>'; }).join('')+'</div>';
   else if (q.type==='scale') { h += '<div class="scale">'; for (var i=0;i<=10;i++) h += '<span class="chip'+(v===i?' on':'')+'" data-scale="'+q.id+'" data-v="'+i+'">'+i+'</span>'; h += '</div><div class="scale-l"><span>'+esc(q.l[0])+'</span><span>'+esc(q.l[1])+'</span></div>'; }
+  else if (q.type==='regras') { return '<div class="regras"><div class="tt">Regras de agendamento</div>'+REGRAS.map(function(r){ return '<p><b>'+esc(r[0])+':</b> '+esc(r[1])+'</p>'; }).join('')+'</div>'; }
   else if (q.type==='check') h += '<label class="consent"><input type="checkbox" data-ck="'+q.id+'"'+(v?' checked':'')+'><span>'+esc(q.txt)+' <span class="req">*</span></span></label>';
   else if (q.type==='consent') h += '<label class="consent"><input type="checkbox" data-ck="'+q.id+'"'+(v?' checked':'')+'><span>Autorizo a '+esc(CFG.doctorName)+' e a equipe dela a usar estas informações para o meu atendimento e a entrar em contato comigo.'+(CFG.endpointUrl?'':' Ao enviar, o resumo das respostas abre no meu WhatsApp para eu mandar à equipe.')+' Os dados ficam protegidos conforme a LGPD e posso pedir a exclusão a qualquer momento.'+(CFG.privacyUrl?' <a href="'+esc(CFG.privacyUrl)+'" target="_blank" rel="noopener">Política de privacidade</a>.':'')+' <span class="req">*</span></span></label>';
   return h + '</div>';
@@ -502,7 +513,7 @@ function buildSummary(){
   h+=sec('Expectativa', row('Espera da consulta',a.expect)+row('Condução preferida',a.conducao)+row('Prontidão (0–10)',a.prontidao)+row('Decide com',a.decide));
   var imp=IMPACTO.map(function(x){ return typeof a[x[0]]==='number' ? row(x[1], IMP_O[a[x[0]]]) : ''; }).join('');
   h+=sec('Momento atual', row('Incômodo (0–10)',a.atrapalha)+imp);
-  h+=sec('Saúde', row('Doenças',a.doencas)+row('Remédios em uso',a.remedios)+row('Alergias',a.alergias)+row('Gestação / amamentação',a.gest)+row('Exames recentes',a.exames)+row('Observações',a.obs)+row('Ciente dos 50% e das regras de agendamento', a.ciente?'Sim':''));
+  h+=sec('Saúde', row('Doenças',a.doencas)+row('Remédios em uso',a.remedios)+row('Alergias',a.alergias)+row('Gestação / amamentação',a.gest)+row('Exames recentes',a.exames)+row('Observações',a.obs)+row('Regras de agendamento', a.ciente?'Ciente (sinal de 50%, remarcação sem custo com 24 h, retenção de R$ 120 no cancelamento)':''));
   h+='<p style="color:'+C.m+';font-size:11px;margin-top:22px;line-height:1.5">Impacto: 6 itens (0–4) de qualidade de vida ligados à autoimagem, convertidos para 0–100 (0–20 leve · 21–40 moderado · 41–60 importante · 61–100 grave). Formulário de triagem, sem valor diagnóstico. Consentimento LGPD registrado em '+new Date().toLocaleString('pt-BR')+'.</p></div>';
 
   var L=function(k,v){ v=list(v); return v ? k+': '+v+'\n' : ''; };
@@ -511,7 +522,7 @@ function buildSummary(){
     (F?'\n✦ *Estética facial: oportunidade '+F.nivel.toLowerCase()+'*\n'+F.oferecer+'\n'+L('Incomoda no rosto',F.incs)+L('Quer conhecer',a.rostoProc)+L('Quando',a.rostoQuando)+L('Ocasião',a.rostoData):'')+
     '\n'+L('Busca',a.objetivo)+L('Há quanto tempo',a.tempo)+L('Relato',a.queixa)+L('Cabelo',a.padrao)+L('Gatilho',a.gatilho)+L('Família',a.familia)+L('Já usou (cabelo)',a.tratCap)+L('Ciclo',a.ciclo)+L('Transplante',a.raspagem)+L('Pele já fez',a.tratPele)+L('Protetor',a.protetor)+L('Espera',a.expect)+
     '\nIncômodo: '+a.atrapalha+'/10 · Impacto: '+sc.impacto+'/100 ('+sc.impactoFaixa+') · Prontidão: '+a.prontidao+'/10\n'+L('Condução',a.conducao)+L('Em 6 meses',a.seisMeses)+
-    '\n'+L('Doenças',a.doencas)+L('Remédios',a.remedios)+L('Alergias',a.alergias)+L('Gestação',a.gest)+L('Exames',a.exames)+L('Obs.',a.obs)+(a.ciente?'Ciente dos 50% e das regras de agendamento: Sim\n':'');
+    '\n'+L('Doenças',a.doencas)+L('Remédios',a.remedios)+L('Alergias',a.alergias)+L('Gestação',a.gest)+L('Exames',a.exames)+L('Obs.',a.obs)+(a.ciente?'Regras de agendamento: ciente (sinal 50%, remarcação 24 h, retenção R$ 120 no cancelamento)\n':'');
   var subj = 'Pré-consulta · ' + (a.nome||'paciente') + (id!==''?' · '+id+' anos':'') + ' · ' + (list(a.objetivo).split(',')[0]||'') + (F && F.nivel!=='Fria' ? ' · Estética facial: '+F.nivel.toLowerCase() : '');
   return { html:h, text:txt, subject:subj };
 }

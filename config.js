@@ -20,7 +20,7 @@ window.PRE_CONFIG = {
   doctorShort: "Dra. Rafaella",
   crm: "CRM-MG 115026",
   tagline: "Dermatologia · Tricologia · Transplante capilar",
-  address: "Clínica Blues · R. Padre Marinho, 165 · Santa Efigênia · Belo Horizonte / MG",
+  address: "",
   online: "Teleconsultas para todo o Brasil",
 
   // Fotos (do site drarafaella.com.br)

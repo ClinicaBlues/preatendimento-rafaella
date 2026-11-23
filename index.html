@@ -339,7 +339,7 @@ function welcome(){
   window.scrollTo(0,0);
 }
 function foot(){
-  var t = '<p class="foot">'+esc(CFG.doctorName||'')+(CFG.crm?' · '+esc(CFG.crm):'')+'<br>'+esc(CFG.address||'')+'<br>'+esc(CFG.online||'');
+  var t = '<p class="foot">'+esc(CFG.doctorName||'')+(CFG.crm?' · '+esc(CFG.crm):'')+(CFG.address?'<br>'+esc(CFG.address):'')+(CFG.online?'<br>'+esc(CFG.online):'');
   if (CFG.supportWhatsapp) t += '<br>Dúvidas? <a href="https://wa.me/'+esc(CFG.supportWhatsapp)+'" target="_blank" rel="noopener">Fale com a equipe</a>';
   t += '</p>';
   if (!CFG.endpointUrl && !CFG.whatsappEnvio) t += '<div class="testmode">Modo de teste: as respostas não são enviadas (falta a URL do robô em config.js).</div>';

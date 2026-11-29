@@ -20,8 +20,8 @@ window.PRE_CONFIG = {
   doctorShort: "Dra. Rafaella",
   crm: "CRM-MG 115026",
   tagline: "Dermatologia · Tricologia · Transplante capilar",
-  address: "",
-  online: "Teleconsultas para todo o Brasil",
+  address: "Atendimentos presenciais em Itaúna, Belo Horizonte e Juiz de Fora · Cirurgias em Belo Horizonte",
+  online: "Teleconsulta para todo o Brasil e para brasileiros no exterior",
 
   // Fotos (do site drarafaella.com.br)
   photoRound: "https://www.drarafaella.com.br/img/sobre.jpg",

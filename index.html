@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1C1310">
 <meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Pré-consulta · Dra. Rafaella Souza</title>
 <meta name="description" content="Pré-consulta online da Dra. Rafaella Souza · Dermatologia, tricologia e transplante capilar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -180,6 +184,9 @@ button{border-radius:0;font-weight:500;font-size:13px;letter-spacing:.16em;text-
 .foot{color:#8A7A6E}
 .foot a{color:#E4D3B8}
 .testmode{background:#2A1B15;color:#E4D3B8;border-color:#C4642F}
+.footlogo{text-align:center;margin:30px 0 -6px}
+.footlogo img{height:60px;width:auto;opacity:.92}
+@media (max-width:420px){.footlogo img{height:50px}}
 </style>
 </head>
 <body>
@@ -339,7 +346,10 @@ function welcome(){
   window.scrollTo(0,0);
 }
 function foot(){
-  var t = '<p class="foot">'+esc(CFG.doctorName||'')+(CFG.crm?' · '+esc(CFG.crm):'')+(CFG.address?'<br>'+esc(CFG.address):'')+(CFG.online?'<br>'+esc(CFG.online):'');
+  var ls = [];
+  if (CFG.address) ls.push(esc(CFG.address));
+  if (CFG.online) ls.push(esc(CFG.online));
+  var t = '<div class="footlogo"><img src="logo-dra-rafaella-branca.png" alt="'+esc(CFG.doctorName||'')+'"></div>'+'<p class="foot">'+ls.join('<br>');
   if (CFG.supportWhatsapp) t += '<br>Dúvidas? <a href="https://wa.me/'+esc(CFG.supportWhatsapp)+'" target="_blank" rel="noopener">Fale com a equipe</a>';
   t += '</p>';
   if (!CFG.endpointUrl && !CFG.whatsappEnvio) t += '<div class="testmode">Modo de teste: as respostas não são enviadas (falta a URL do robô em config.js).</div>';

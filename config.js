@@ -7,10 +7,10 @@
 
 window.PRE_CONFIG = {
 
-  // Robô (Google Apps Script, conta conradocgs@gmail.com) que recebe a ficha
+  // Robô (Google Apps Script, conta contato.mediblues@gmail.com) que recebe a ficha
   // e manda o resumo por e-mail. "medico" escolhe o destino dentro do robô:
   // rafaella -> rafaellasouza7722@gmail.com
-  endpointUrl: "https://script.google.com/macros/s/AKfycbxnz-5sdeR8eBiU6CkLddFit2o4DV3ee6pxffbriJhzr522AscFwRefQIw-rzDijefP/exec",
+  endpointUrl: "https://script.google.com/macros/s/AKfycbzcl0Ovkf9Cabooj-yISFZ2TwQT8lTVWceH-VADbPwlpQeCJ0KBifWl__Kzpw5_Kng_2w/exec",
   medico: "rafaella",
 
   // Senha simples entre o site e o robô (igual à WRITE_KEY do Code.gs).
